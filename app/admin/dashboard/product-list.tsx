@@ -45,7 +45,7 @@ export function ProductList() {
   const fetchProducts = async () => {
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select("*, categories(*)")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -197,6 +197,11 @@ export function ProductList() {
                             <h3 className="font-semibold text-green-900 text-lg truncate">
                               {product.name}
                             </h3>
+                            {product.categories && (
+                              <span className="inline-block px-2 py-0.5 rounded text-xs bg-green-50 text-green-700 border border-green-200 mb-1">
+                                {product.categories.name}
+                              </span>
+                            )}
                             <p className="text-green-700 text-sm mt-1 line-clamp-2">
                               {product.description}
                             </p>
