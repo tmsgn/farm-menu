@@ -50,6 +50,7 @@ const productSchema = z.object({
     .string()
     .min(1, "Description is required")
     .max(500, "Description is too long"),
+  price: z.coerce.number().min(0, "Price must be positive"),
   category_id: z.string().min(1, "Category is required"),
 });
 
@@ -78,10 +79,11 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
   const supabase = createClient();
 
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(productSchema),
+    resolver: zodResolver(productSchema) as any,
     defaultValues: {
       name: product?.name || "",
       description: product?.description || "",
+      price: product?.price || 0,
       category_id: product?.category_id || "",
     },
   });
@@ -104,6 +106,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       form.reset({
         name: product.name,
         description: product.description,
+        price: product.price,
         category_id: product.category_id || "",
       });
       setImagePreview(product.image_url || null);
@@ -115,6 +118,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       form.reset({
         name: "",
         description: "",
+        price: 0,
         category_id: "",
       });
       setImagePreview(null);
@@ -208,6 +212,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       const productData = {
         name: values.name,
         description: values.description,
+        price: values.price,
         category_id: values.category_id,
         image_url: imageUrl,
       };
@@ -304,6 +309,38 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                   </FormItem>
                 )}
               />
+
+              <div className="flex gap-4">
+                <div className="flex-1">
+                  <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-green-900">
+                          Price ($)
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="0.00"
+                            {...field}
+                            onChange={(e) =>
+                              field.onChange(e.target.valueAsNumber)
+                            }
+                            disabled={loading}
+                            className="bg-white"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="flex-1"></div>
+              </div>
 
               <FormField
                 control={form.control}

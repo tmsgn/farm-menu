@@ -14,17 +14,44 @@ import Image from "next/image";
 
 export default function MenuPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>(
+    []
+  );
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
+  // Fetch categories on mount
   useEffect(() => {
-    // Initial fetch
-    const fetchProducts = async () => {
+    const fetchCategories = async () => {
       const { data, error } = await supabase
+        .from("categories")
+        .select("id, name")
+        .order("name");
+
+      if (!error && data) {
+        setCategories(data);
+      }
+    };
+
+    fetchCategories();
+  }, [supabase]);
+
+  useEffect(() => {
+    // Fetch products
+    const fetchProducts = async () => {
+      setLoading(true);
+      let query = supabase
         .from("products")
         .select("*, categories(*)")
         .eq("is_active", true)
         .order("created_at", { ascending: false });
+
+      if (selectedCategory) {
+        query = query.eq("category_id", selectedCategory);
+      }
+
+      const { data, error } = await query;
 
       if (error) {
         console.error("Error fetching products:", error);
@@ -47,13 +74,18 @@ export default function MenuPage() {
           table: "products",
         },
         async () => {
-          // Refetch products when changes occur
-          const { data, error } = await supabase
+          // Refetch products when changes occur (respecting current filter)
+          let query = supabase
             .from("products")
             .select("*, categories(*)")
             .eq("is_active", true)
             .order("created_at", { ascending: false });
 
+          if (selectedCategory) {
+            query = query.eq("category_id", selectedCategory);
+          }
+
+          const { data, error } = await query;
           if (!error && data) {
             setProducts(data);
           }
@@ -64,9 +96,9 @@ export default function MenuPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase]);
+  }, [supabase, selectedCategory]);
 
-  if (loading) {
+  if (loading && products.length === 0 && !selectedCategory) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-linear-to-b from-green-50 to-amber-50">
         <div className="text-center">
@@ -80,9 +112,9 @@ export default function MenuPage() {
   return (
     <div className="min-h-screen bg-neutral-50">
       {/* Hero Section */}
-      <section className="relative h-[50vh] min-h-[400px] w-full bg-green-900 overflow-hidden">
+      <section className="relative h-[50vh] min-h-100 w-full bg-green-900 overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=2574&auto=format&fit=crop')] bg-cover bg-center opacity-40 mix-blend-overlay" />
-        <div className="absolute inset-0 bg-gradient-to-t from-green-900/90 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-green-900/90 to-transparent" />
         <div className="relative container mx-auto px-4 h-full flex flex-col justify-center items-center text-center text-white space-y-6">
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight drop-shadow-lg">
             African Farm
@@ -115,7 +147,40 @@ export default function MenuPage() {
           <div className="h-1 w-20 bg-amber-500 mx-auto rounded-full" />
         </div>
 
-        {products.length === 0 ? (
+        {/* Category Filter */}
+        <div className="mb-10 overflow-x-auto pb-4">
+          <div className="flex justify-center min-w-max space-x-2 px-4">
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                selectedCategory === null
+                  ? "bg-green-800 text-white shadow-md transform scale-105"
+                  : "bg-white text-green-800 border border-green-200 hover:bg-green-50 hover:border-green-300"
+              }`}
+            >
+              All
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() => setSelectedCategory(category.id)}
+                className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                  selectedCategory === category.id
+                    ? "bg-green-800 text-white shadow-md transform scale-105"
+                    : "bg-white text-green-800 border border-green-200 hover:bg-green-50 hover:border-green-300"
+                }`}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-green-600 border-t-transparent" />
+          </div>
+        ) : products.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center bg-white rounded-2xl shadow-sm border border-green-100 max-w-lg mx-auto">
             <div className="bg-green-50 p-4 rounded-full mb-4">
               <svg
@@ -133,11 +198,10 @@ export default function MenuPage() {
               </svg>
             </div>
             <h3 className="text-xl font-semibold text-green-900 mb-2">
-              Our shelves are being stocked
+              No products found
             </h3>
             <p className="text-green-700">
-              We're currently harvesting the best produce. Please check back
-              shortly for fresh updates.
+              There are no products available in this category at the moment.
             </p>
           </div>
         ) : (
@@ -185,19 +249,22 @@ export default function MenuPage() {
 
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-start">
-                    <CardTitle className="text-xl font-bold text-green-900 group-hover:text-amber-600 transition-colors">
-                      {product.name}
-                    </CardTitle>
+                    <div>
+                      <CardTitle className="text-xl font-bold text-green-900 group-hover:text-amber-600 transition-colors">
+                        {product.name}
+                      </CardTitle>
+                      <p className="text-lg font-semibold text-amber-600 mt-1">
+                        ${product.price?.toFixed(2)}
+                      </p>
+                    </div>
                   </div>
                 </CardHeader>
 
-                <CardContent className="flex-grow">
+                <CardContent className="grow">
                   <CardDescription className="text-gray-600 text-base leading-relaxed line-clamp-3">
                     {product.description}
                   </CardDescription>
                 </CardContent>
-
-                
               </Card>
             ))}
           </div>

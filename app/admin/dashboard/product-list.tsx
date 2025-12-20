@@ -197,11 +197,16 @@ export function ProductList() {
                             <h3 className="font-semibold text-green-900 text-lg truncate">
                               {product.name}
                             </h3>
-                            {product.categories && (
-                              <span className="inline-block px-2 py-0.5 rounded text-xs bg-green-50 text-green-700 border border-green-200 mb-1">
-                                {product.categories.name}
+                            <div className="flex items-center gap-2 mb-1">
+                              {product.categories && (
+                                <span className="inline-block px-2 py-0.5 rounded text-xs bg-green-50 text-green-700 border border-green-200">
+                                  {product.categories.name}
+                                </span>
+                              )}
+                              <span className="text-sm font-medium text-amber-600">
+                                ${product.price?.toFixed(2)}
                               </span>
-                            )}
+                            </div>
                             <p className="text-green-700 text-sm mt-1 line-clamp-2">
                               {product.description}
                             </p>

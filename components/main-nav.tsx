@@ -7,20 +7,6 @@ export function MainNav() {
         <div className="mr-8 font-bold text-xl text-green-700">
           <Link href="/">African Farm</Link>
         </div>
-        <div className="flex items-center space-x-6 text-sm font-medium">
-          <Link
-            href="/"
-            className="transition-colors hover:text-green-700 text-gray-600"
-          >
-            Home
-          </Link>
-          <Link
-            href="/admin/dashboard"
-            className="transition-colors hover:text-green-700 text-gray-600"
-          >
-            Dashboard
-          </Link>
-        </div>
       </div>
     </nav>
   );
