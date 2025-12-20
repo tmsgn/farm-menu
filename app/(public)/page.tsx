@@ -123,18 +123,6 @@ export default function MenuPage() {
             Authentic, organic, and fresh straight from the heart of Africa to
             your table.
           </p>
-          <div className="pt-4">
-            <button
-              onClick={() =>
-                document
-                  .getElementById("menu")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 px-8 rounded-full transition-all shadow-lg hover:shadow-xl hover:scale-105"
-            >
-              Browse Our Harvest
-            </button>
-          </div>
         </div>
       </section>
 
@@ -254,7 +242,7 @@ export default function MenuPage() {
                         {product.name}
                       </CardTitle>
                       <p className="text-lg font-semibold text-amber-600 mt-1">
-                        ${product.price?.toFixed(2)}
+                        ETB {product.price?.toFixed(2)}
                       </p>
                     </div>
                   </div>
@@ -271,26 +259,15 @@ export default function MenuPage() {
         )}
       </main>
 
-      <footer className="bg-green-900 text-white py-12">
+      <footer className="bg-green-900 text-white py-8">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="mb-6 md:mb-0 text-center md:text-left">
-              <h3 className="text-2xl font-bold mb-2">African Farm</h3>
+            <div className="mb-4 md:mb-0 text-center md:text-left">
+              <h3 className="text-2xl font-bold mb-1">African Farm</h3>
               <p className="text-green-200">Bringing the harvest home.</p>
             </div>
-            <div className="flex gap-6 text-sm text-green-200">
-              <a href="#" className="hover:text-white transition-colors">
-                Contact
-              </a>
-              <a href="#" className="hover:text-white transition-colors">
-                Terms
-              </a>
-              <a href="#" className="hover:text-white transition-colors">
-                Privacy
-              </a>
-            </div>
           </div>
-          <div className="border-t border-green-800 mt-8 pt-8 text-center text-sm text-green-400">
+          <div className="border-t border-green-800 mt-6 pt-6 text-center text-sm text-green-400">
             &copy; {new Date().getFullYear()} African Farm. All rights reserved.
           </div>
         </div>

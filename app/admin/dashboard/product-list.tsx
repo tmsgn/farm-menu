@@ -204,7 +204,7 @@ export function ProductList() {
                                 </span>
                               )}
                               <span className="text-sm font-medium text-amber-600">
-                                ${product.price?.toFixed(2)}
+                                ETB {product.price?.toFixed(2)}
                               </span>
                             </div>
                             <p className="text-green-700 text-sm mt-1 line-clamp-2">

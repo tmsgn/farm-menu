@@ -318,7 +318,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-green-900">
-                          Price ($)
+                          Price (ETB)
                         </FormLabel>
                         <FormControl>
                           <Input
